@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { useReducedMotion } from "@/hooks/use-media-query";
 
@@ -54,40 +55,14 @@ export function Preloader() {
           <div className="mesh-gradient-dark absolute inset-0 opacity-70" />
 
           <div className="relative flex flex-col items-center">
-            <svg viewBox="0 0 44 44" fill="none" className="h-16 w-16">
-              <motion.rect
-                x="0.5"
-                y="0.5"
-                width="43"
-                height="43"
-                rx="11"
-                stroke="rgba(255,255,255,0.15)"
-                strokeWidth="1"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.3 }}
-              />
-              <motion.path
-                d="M11 30V14L22 24.5L33 14V30"
-                stroke="white"
-                strokeWidth="3.4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                fill="none"
-                initial={{ pathLength: 0, opacity: 0 }}
-                animate={{ pathLength: 1, opacity: 1 }}
-                transition={{ duration: 0.7, delay: 0.15, ease: [0.65, 0, 0.35, 1] }}
-              />
-              <motion.circle
-                cx="22"
-                cy="24.5"
-                r="2.4"
-                fill="#D9A441"
-                initial={{ scale: 0, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ duration: 0.3, delay: 0.75 }}
-              />
-            </svg>
+            <motion.div
+              className="relative h-16 w-16"
+              initial={{ clipPath: "inset(0 100% 0 0)" }}
+              animate={{ clipPath: "inset(0 0% 0 0)" }}
+              transition={{ duration: 0.7, delay: 0.15, ease: [0.65, 0, 0.35, 1] }}
+            >
+              <Image src="/brand/logo-mark.png" alt="Mateenex" fill sizes="64px" className="object-contain" priority />
+            </motion.div>
 
             <motion.div
               className="mt-5 h-[2px] w-16 origin-left bg-accent"
