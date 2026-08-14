@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import Lenis from "lenis";
 import { getGsap } from "@/lib/gsap";
+import { setLenisInstance } from "@/lib/lenis-instance";
 
 export function SmoothScrollProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
@@ -21,6 +22,7 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
     });
 
     lenis.on("scroll", ScrollTrigger.update);
+    setLenisInstance(lenis);
 
     const tickerCallback = (time: number) => {
       lenis.raf(time * 1000);
@@ -30,6 +32,7 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
 
     return () => {
       gsap.ticker.remove(tickerCallback);
+      setLenisInstance(null);
       lenis.destroy();
     };
   }, []);

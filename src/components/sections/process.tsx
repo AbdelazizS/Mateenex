@@ -4,9 +4,12 @@ import { useEffect, useRef } from "react";
 import { getGsap } from "@/lib/gsap";
 import { Reveal } from "@/components/motion/reveal";
 import { Badge } from "@/components/ui/badge";
-import { processSteps } from "@/data/process";
+import { getProcessSteps } from "@/data/process";
+import type { Locale } from "@/lib/i18n-config";
+import type { Messages } from "@/messages";
 
-export function Process() {
+export function Process({ lang, t }: { lang: Locale; t: Messages }) {
+  const processSteps = getProcessSteps(lang);
   const rowRef = useRef<HTMLDivElement>(null);
   const lineRef = useRef<HTMLDivElement>(null);
   const vLineRef = useRef<HTMLDivElement>(null);
@@ -14,7 +17,7 @@ export function Process() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const { gsap, ScrollTrigger } = getGsap();
+    const { gsap } = getGsap();
     const ctx = gsap.context(() => {
       if (lineRef.current && rowRef.current) {
         gsap.fromTo(
@@ -59,18 +62,18 @@ export function Process() {
       <div className="container-px relative mx-auto max-w-7xl">
         <Reveal className="text-center">
           <Badge variant="dark" className="mx-auto">
-            Our Process
+            {t.home.process.badge}
           </Badge>
           <h2 className="mx-auto mt-5 max-w-xl text-4xl font-bold leading-tight tracking-tight text-balance sm:text-5xl">
-            A proven process for successful projects
+            {t.home.process.heading}
           </h2>
         </Reveal>
 
         <div ref={rowRef} className="relative mt-20 hidden lg:block">
-          <div className="absolute left-0 right-0 top-6 h-px bg-white/10" />
+          <div className="absolute inset-x-0 top-6 h-px bg-white/10" />
           <div
             ref={lineRef}
-            className="absolute left-0 right-0 top-6 h-px origin-left bg-gradient-to-r from-secondary via-secondary to-accent"
+            className="absolute inset-x-0 top-6 h-px origin-left rtl:origin-right bg-gradient-to-r from-secondary via-secondary to-accent"
           />
           <div className="relative grid grid-cols-7 gap-2">
             {processSteps.map((step, i) => (
@@ -86,10 +89,10 @@ export function Process() {
         </div>
 
         <div className="relative mt-16 space-y-8 lg:hidden">
-          <div className="absolute left-6 top-2 bottom-2 w-px bg-white/10" />
-          <div ref={vLineRef} className="absolute left-6 top-2 bottom-2 w-px origin-top bg-secondary" />
+          <div className="absolute start-6 top-2 bottom-2 w-px bg-white/10" />
+          <div ref={vLineRef} className="absolute start-6 top-2 bottom-2 w-px origin-top bg-secondary" />
           {processSteps.map((step, i) => (
-            <Reveal key={step.index} delay={i * 0.05} className="relative flex items-start gap-5 pl-0">
+            <Reveal key={step.index} delay={i * 0.05} className="relative flex items-start gap-5">
               <div className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-secondary/40 bg-primary-dark text-sm font-bold text-secondary-light">
                 {step.index}
               </div>

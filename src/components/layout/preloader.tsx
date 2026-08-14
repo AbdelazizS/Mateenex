@@ -1,24 +1,23 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
-import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
+import { Logo } from "@/components/brand/logo";
 import { useReducedMotion } from "@/hooks/use-media-query";
+import { EASE_ENTRANCE } from "@/lib/motion-tokens";
+import type { Locale } from "@/lib/i18n-config";
 
-const TOTAL_DURATION = 1500;
+// Never blocks on a fixed clock — it waits for the page to actually be
+// ready (or a safety cap, whichever comes first) and only imposes a floor
+// so the brand moment doesn't flash-blink on fast connections.
+const MIN_HOLD = 650;
+const SAFETY_CAP = 2500;
 
-function ProgressCounter({ value }: { value: ReturnType<typeof useMotionValue<number>> }) {
-  const rounded = useTransform(value, (v) => Math.round(v));
-  return <motion.span>{rounded}</motion.span>;
-}
-
-export function Preloader() {
+export function Preloader({ lang }: { lang: Locale }) {
+  const isAr = lang === "ar";
   const [visible, setVisible] = useState(true);
   const [done, setDone] = useState(false);
   const reducedMotion = useReducedMotion();
-  const progress = useMotionValue(0);
-  const smoothProgress = useSpring(progress, { stiffness: 60, damping: 20, mass: 1 });
-  const progressScaleX = useTransform(smoothProgress, (v) => v / 100);
 
   useEffect(() => {
     if (reducedMotion) {
@@ -28,13 +27,32 @@ export function Preloader() {
     }
 
     document.body.style.overflow = "hidden";
-    progress.set(100);
+    const start = Date.now();
+    let settled = false;
 
-    const hideTimer = setTimeout(() => setVisible(false), TOTAL_DURATION);
-    return () => {
-      clearTimeout(hideTimer);
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      const remaining = Math.max(0, MIN_HOLD - (Date.now() - start));
+      window.setTimeout(() => setVisible(false), remaining);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+
+    // If everything critical is already loaded by the time this mounts,
+    // `finish` fires (almost) immediately — the MIN_HOLD floor above is the
+    // only thing keeping it on screen. Otherwise it waits for `load`, capped
+    // by SAFETY_CAP so one slow, non-critical resource can never trap the
+    // page behind the loader indefinitely.
+    if (document.readyState === "complete") {
+      finish();
+    } else {
+      window.addEventListener("load", finish, { once: true });
+    }
+    const safety = window.setTimeout(finish, SAFETY_CAP);
+
+    return () => {
+      window.removeEventListener("load", finish);
+      window.clearTimeout(safety);
+    };
   }, [reducedMotion]);
 
   if (done) return null;
@@ -48,55 +66,41 @@ export function Preloader() {
     >
       {visible && (
         <motion.div
-          className="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-primary-dark"
+          role="status"
+          aria-live="polite"
+          aria-label={isAr ? "جارٍ التحميل" : "Loading"}
+          className="fixed inset-0 z-[200] flex items-center justify-center bg-primary-dark"
           initial={{ opacity: 1 }}
-          exit={{ y: "-100%", transition: { duration: 0.7, ease: [0.76, 0, 0.24, 1] } }}
+          exit={{ opacity: 0, transition: { duration: 0.4, ease: EASE_ENTRANCE } }}
         >
-          <div className="mesh-gradient-dark absolute inset-0 opacity-70" />
-
-          <div className="relative flex flex-col items-center">
-            <motion.div
-              className="relative h-16 w-16"
-              initial={{ clipPath: "inset(0 100% 0 0)" }}
-              animate={{ clipPath: "inset(0 0% 0 0)" }}
-              transition={{ duration: 0.7, delay: 0.15, ease: [0.65, 0, 0.35, 1] }}
-            >
-              <Image src="/brand/logo-mark.png" alt="Mateenex" fill sizes="64px" className="object-contain" priority />
-            </motion.div>
-
-            <motion.div
-              className="mt-5 h-[2px] w-16 origin-left bg-accent"
-              initial={{ scaleX: 0 }}
-              animate={{ scaleX: 1 }}
-              transition={{ duration: 0.45, delay: 0.85, ease: [0.65, 0, 0.35, 1] }}
-            />
+          <motion.div
+            className="flex flex-col items-center"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, transition: { duration: 0.25 } }}
+            transition={{ duration: 0.5, ease: EASE_ENTRANCE }}
+          >
+            <Logo theme="light" markClassName="h-11 w-11" wordmarkClassName="text-2xl" />
 
             <motion.span
-              className="mt-4 text-xl font-bold tracking-tight text-white"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 1.0 }}
-            >
-              Mateenex
-            </motion.span>
-
-            <motion.div
-              className="mt-8 flex items-center gap-3"
+              className="mt-7 text-[10px] font-medium uppercase tracking-[0.22em] text-white/55"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ duration: 0.4, delay: 1.05 }}
+              transition={{ duration: 0.4, delay: 0.25 }}
             >
-              <div className="h-px w-28 overflow-hidden bg-white/10">
-                <motion.div
-                  className="h-full bg-secondary"
-                  style={{ scaleX: progressScaleX, transformOrigin: "left" }}
-                />
-              </div>
-              <span className="w-8 text-xs tabular-nums text-white/50">
-                <ProgressCounter value={smoothProgress} />%
-              </span>
-            </motion.div>
-          </div>
+              {isAr ? "جارٍ التحضير" : "Initializing Experience"}
+            </motion.span>
+
+            {/* Indeterminate on purpose — there's no real download progress
+                to report, and a fabricated percentage would be dishonest. */}
+            <div className="mt-3 h-px w-24 overflow-hidden rounded-full bg-white/10" aria-hidden="true">
+              <motion.div
+                className="h-full w-1/3 bg-secondary-light/70"
+                animate={{ x: ["-100%", "300%"] }}
+                transition={{ duration: 1.4, repeat: Infinity, ease: "easeInOut" }}
+              />
+            </div>
+          </motion.div>
         </motion.div>
       )}
     </AnimatePresence>

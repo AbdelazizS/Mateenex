@@ -2,9 +2,10 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Reveal } from "@/components/motion/reveal";
 import { Button } from "@/components/ui/button";
-import { Magnetic } from "@/components/motion/magnetic-button";
+import { withLocale, type Locale } from "@/lib/i18n-config";
+import type { Messages } from "@/messages";
 
-export function Cta() {
+export function Cta({ lang, t }: { lang: Locale; t: Messages }) {
   return (
     <section className="container-px mx-auto max-w-7xl py-16 sm:py-20">
       <Reveal>
@@ -13,26 +14,22 @@ export function Cta() {
           <div className="relative flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
             <div className="max-w-xl">
               <h2 className="text-3xl font-bold leading-tight tracking-tight text-balance sm:text-4xl lg:text-5xl">
-                Ready to build something solid?
+                {t.home.cta.heading}
               </h2>
               <p className="mt-4 text-base leading-relaxed text-white/55">
-                Whether you&apos;re launching a startup or modernizing enterprise software,
-                we&apos;ll help you design, build, and scale with confidence.
+                {t.home.cta.body}
               </p>
             </div>
             <div className="flex flex-wrap gap-4">
-              <Magnetic>
-                <Button asChild size="lg" variant="gold">
-                  <Link href="/contact">
-                    Book a Discovery Call <ArrowUpRight className="h-4 w-4" />
-                  </Link>
-                </Button>
-              </Magnetic>
-              <Magnetic>
-                <Button asChild size="lg" variant="outline">
-                  <Link href="/contact">Contact Us</Link>
-                </Button>
-              </Magnetic>
+              <Button asChild size="lg" variant="gold">
+                <Link href={withLocale(lang, "/contact")}>
+                  {t.common.bookDiscoveryCall}{" "}
+                  <ArrowUpRight className="h-4 w-4 rtl:-scale-x-100" />
+                </Link>
+              </Button>
+              <Button asChild size="lg" variant="outline">
+                <Link href={withLocale(lang, "/contact")}>{t.common.contactUs}</Link>
+              </Button>
             </div>
           </div>
         </div>

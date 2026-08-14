@@ -36,7 +36,13 @@ export function MiniLineChart({
   const areaPath = `${linePath} L${width},${height} L0,${height} Z`;
 
   return (
-    <svg viewBox={`0 0 ${width} ${height}`} width="100%" height={height} fill="none">
+    <svg
+      viewBox={`0 0 ${width} ${height}`}
+      width="100%"
+      height={height}
+      fill="none"
+      className="rtl:-scale-x-100"
+    >
       <defs>
         <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor={stroke} stopOpacity="0.35" />
@@ -90,7 +96,7 @@ export function MiniDonut({
 
   return (
     <div className="relative" style={{ width: size, height: size }}>
-      <svg width={size} height={size} className="-rotate-90">
+      <svg width={size} height={size} className="-rotate-90 rtl:-scale-x-100">
         <circle cx={size / 2} cy={size / 2} r={radius} stroke={track} strokeWidth={strokeWidth} fill="none" />
         <motion.circle
           cx={size / 2}

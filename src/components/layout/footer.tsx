@@ -2,122 +2,92 @@ import Link from "next/link";
 import { Mail, Phone, MapPin } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { NewsletterForm } from "@/components/layout/newsletter-form";
+import { withLocale, type Locale } from "@/lib/i18n-config";
+import type { Messages } from "@/messages";
 
-function LinkedinGlyph(props: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" {...props}>
-      <path d="M6.94 8.5H3.56V20.4h3.38V8.5ZM5.25 3.6a1.96 1.96 0 1 0 0 3.92 1.96 1.96 0 0 0 0-3.92ZM20.4 20.4h-3.37v-6.24c0-1.49-.03-3.4-2.07-3.4-2.08 0-2.4 1.62-2.4 3.3v6.34H9.2V8.5h3.24v1.63h.05c.45-.86 1.56-1.76 3.2-1.76 3.43 0 4.06 2.25 4.06 5.18v6.85Z" />
-    </svg>
-  );
+function getServiceLinks(lang: Locale) {
+  const isAr = lang === "ar";
+  return [
+    { label: isAr ? "تطوير البرمجيات" : "Software Development", href: withLocale(lang, "/services#saas") },
+    { label: isAr ? "تطبيقات الجوال" : "Mobile Apps", href: withLocale(lang, "/services#mobile") },
+    { label: isAr ? "CRM / ERP" : "CRM / ERP", href: withLocale(lang, "/services#enterprise") },
+    { label: isAr ? "أتمتة الذكاء الاصطناعي" : "AI Automation", href: withLocale(lang, "/services#ai") },
+    { label: isAr ? "الحلول السحابية" : "Cloud Solutions", href: withLocale(lang, "/services#cloud") },
+    { label: "DevOps", href: withLocale(lang, "/services#cloud") },
+  ];
 }
 
-function InstagramGlyph(props: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" {...props}>
-      <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
-      <circle cx="12" cy="12" r="4.2" />
-      <circle cx="17.1" cy="6.9" r="1" fill="currentColor" stroke="none" />
-    </svg>
-  );
+function getSolutionLinks(lang: Locale) {
+  const isAr = lang === "ar";
+  return [
+    { label: isAr ? "العقارات" : "Real Estate", href: withLocale(lang, "/services#real-estate") },
+    { label: isAr ? "الأسواق الرقمية" : "Marketplace", href: withLocale(lang, "/services#marketplace") },
+    { label: isAr ? "برمجيات الأعمال" : "Business Software", href: withLocale(lang, "/services#enterprise") },
+    { label: isAr ? "الشركات الناشئة" : "Startups", href: withLocale(lang, "/case-studies") },
+    { label: isAr ? "المؤسسات" : "Enterprise", href: withLocale(lang, "/case-studies") },
+  ];
 }
 
-function XGlyph(props: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" {...props}>
-      <path d="M4 4l16 16M20 4 4 20" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-    </svg>
-  );
+function getCompanyLinks(lang: Locale, t: Messages) {
+  return [
+    { label: t.footer.aboutUs, href: withLocale(lang, "/about") },
+    { label: t.nav.caseStudies, href: withLocale(lang, "/case-studies") },
+    { label: t.footer.careers, href: withLocale(lang, "/about#careers") },
+    { label: t.nav.contact, href: withLocale(lang, "/contact") },
+  ];
 }
 
-const serviceLinks = [
-  { label: "Web Development", href: "/services#saas" },
-  { label: "Mobile Apps", href: "/services#mobile" },
-  { label: "CRM / ERP", href: "/services#enterprise" },
-  { label: "AI Automation", href: "/services#ai" },
-  { label: "Cloud Solutions", href: "/services#cloud" },
-  { label: "DevOps", href: "/services#cloud" },
-];
-
-const solutionLinks = [
-  { label: "Real Estate", href: "/services#real-estate" },
-  { label: "Marketplace", href: "/services#marketplace" },
-  { label: "Business Software", href: "/services#enterprise" },
-  { label: "Startups", href: "/case-studies" },
-  { label: "Enterprise", href: "/case-studies" },
-];
-
-const companyLinks = [
-  { label: "About Us", href: "/about" },
-  { label: "Case Studies", href: "/case-studies" },
-  { label: "Careers", href: "/about#careers" },
-  { label: "Contact", href: "/contact" },
-];
-
-export function Footer() {
+export function Footer({ lang, t }: { lang: Locale; t: Messages }) {
   return (
     <footer className="relative overflow-hidden bg-primary-dark text-white/70">
       <div className="mesh-gradient-dark absolute inset-0 opacity-60" />
       <div className="container-px relative mx-auto max-w-7xl pt-20">
-        <div className="grid grid-cols-1 gap-12 pb-14 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid grid-cols-1 gap-12 sm:grid-cols-2 lg:grid-cols-5">
           <div className="lg:col-span-2">
             <Logo theme="light" />
-            <p className="mt-5 max-w-xs text-sm leading-relaxed text-white/50">
-              Software engineering agency based in Dubai, UAE. Building scalable digital
-              solutions for businesses worldwide.
-            </p>
-            <div className="mt-6 flex gap-3">
-              {[LinkedinGlyph, InstagramGlyph, XGlyph].map((Icon, i) => (
-                <a
-                  key={i}
-                  href="#"
-                  aria-label="Social link"
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 text-white/60 transition-all hover:border-secondary/40 hover:text-secondary-light"
-                >
-                  <Icon className="h-4 w-4" />
-                </a>
-              ))}
-            </div>
+            <p className="mt-5 max-w-xs text-sm leading-relaxed text-white/50">{t.footer.tagline}</p>
           </div>
 
-          <FooterColumn title="Services" links={serviceLinks} />
-          <FooterColumn title="Solutions" links={solutionLinks} />
-          <FooterColumn title="Company" links={companyLinks} />
+          <FooterColumn title={t.footer.services} links={getServiceLinks(lang)} />
+          <FooterColumn title={t.footer.solutions} links={getSolutionLinks(lang)} />
+          <FooterColumn title={t.footer.company} links={getCompanyLinks(lang, t)} />
+        </div>
 
-          <div>
+        <div className="mt-14 grid grid-cols-1 gap-10 border-t border-white/8 pb-14 pt-10 lg:grid-cols-2 lg:items-center">
+          <ul className="flex flex-col gap-3 text-sm text-white/50 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-8 sm:gap-y-3">
+            <li className="flex items-center gap-2.5">
+              <MapPin className="h-4 w-4 shrink-0 text-secondary-light" />
+              {t.common.dubaiUae}
+            </li>
+            <li className="flex items-center gap-2.5">
+              <Mail className="h-4 w-4 shrink-0 text-secondary-light" />
+              info@mateenex.com
+            </li>
+            <li className="flex items-center gap-2.5">
+              <Phone className="h-4 w-4 shrink-0 text-secondary-light" />
+              +971 50 123 4567
+            </li>
+          </ul>
+
+          <div className="lg:justify-self-end">
             <h4 className="text-sm font-semibold uppercase tracking-wider text-white">
-              Contact
+              {t.footer.stayUpdated}
             </h4>
-            <ul className="mt-5 space-y-3 text-sm text-white/50">
-              <li className="flex items-start gap-2.5">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-secondary-light" />
-                Dubai, UAE
-              </li>
-              <li className="flex items-start gap-2.5">
-                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-secondary-light" />
-                info@mateenex.com
-              </li>
-              <li className="flex items-start gap-2.5">
-                <Phone className="mt-0.5 h-4 w-4 shrink-0 text-secondary-light" />
-                +971 50 123 4567
-              </li>
-            </ul>
-
-            <h4 className="mt-7 text-sm font-semibold uppercase tracking-wider text-white">
-              Insights
-            </h4>
-            <p className="mt-3 text-sm text-white/50">Get the latest on tech, products, and growth.</p>
-            <NewsletterForm />
+            <p className="mt-2 text-sm text-white/50">{t.footer.stayUpdatedBody}</p>
+            <NewsletterForm lang={lang} />
           </div>
         </div>
 
         <div className="flex flex-col items-center justify-between gap-4 border-t border-white/8 py-8 text-xs text-white/40 sm:flex-row">
-          <p>© {new Date().getFullYear()} Mateenex. All rights reserved.</p>
+          <p>
+            © {new Date().getFullYear()} Mateenex. {t.footer.allRightsReserved}
+          </p>
           <div className="flex gap-6">
-            <Link href="#" className="transition-colors hover:text-white/70">
-              Privacy Policy
+            <Link href={withLocale(lang, "/privacy")} className="transition-colors hover:text-white/70">
+              {t.footer.privacyPolicy}
             </Link>
-            <Link href="#" className="transition-colors hover:text-white/70">
-              Terms of Service
+            <Link href={withLocale(lang, "/terms")} className="transition-colors hover:text-white/70">
+              {t.footer.termsOfService}
             </Link>
           </div>
         </div>

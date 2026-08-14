@@ -1,16 +1,20 @@
 import { Reveal, StaggerGroup, StaggerItem } from "@/components/motion/reveal";
 import { Badge } from "@/components/ui/badge";
-import { whyMateenex } from "@/data/why-mateenex";
+import { getWhyMateenex } from "@/data/why-mateenex";
+import type { Locale } from "@/lib/i18n-config";
+import type { Messages } from "@/messages";
 
-export function WhyMateenex() {
+export function WhyMateenex({ lang, t }: { lang: Locale; t: Messages }) {
+  const whyMateenex = getWhyMateenex(lang);
+
   return (
     <section className="section-py bg-light">
       <div className="container-px mx-auto max-w-7xl">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_1.4fr] lg:items-center lg:gap-16">
           <Reveal>
-            <Badge variant="light">Why Mateenex</Badge>
+            <Badge variant="light">{t.home.whyMateenex.badge}</Badge>
             <h2 className="mt-5 text-4xl font-bold leading-tight tracking-tight text-primary text-balance sm:text-5xl">
-              More than code. We build partnerships.
+              {t.home.whyMateenex.heading}
             </h2>
           </Reveal>
 

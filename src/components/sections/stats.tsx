@@ -1,8 +1,10 @@
-import { stats } from "@/data/stats";
+import { getStats } from "@/data/stats";
 import { StaggerGroup, StaggerItem } from "@/components/motion/reveal";
 import { CountUpOnView } from "@/components/motion/count-up";
+import type { Locale } from "@/lib/i18n-config";
 
-export function Stats() {
+export function Stats({ lang }: { lang: Locale }) {
+  const stats = getStats(lang);
   return (
     <section className="bg-light pb-20 pt-4 sm:pb-24">
       <div className="container-px mx-auto max-w-7xl">
@@ -16,7 +18,7 @@ export function Stats() {
                     <Icon className="h-5 w-5" />
                   </div>
                   <div className="mt-5 text-3xl font-bold text-primary sm:text-4xl">
-                    <CountUpOnView end={stat.value} suffix={stat.suffix} />
+                    {stat.display ? stat.display : <CountUpOnView end={stat.value} suffix={stat.suffix} />}
                   </div>
                   <p className="mt-1 text-sm font-medium text-dark/70">{stat.label}</p>
                   <p className="mt-0.5 text-xs text-dark/40">{stat.description}</p>

@@ -21,8 +21,8 @@
   --shadow-soft: 0 2px 8px rgba(15, 42, 71, 0.06), 0 1px 2px rgba(15, 42, 71, 0.04);
   --shadow-card: 0 8px 30px rgba(15, 42, 71, 0.08), 0 2px 8px rgba(15, 42, 71, 0.06);
   --shadow-lift: 0 24px 60px -12px rgba(15, 42, 71, 0.25), 0 8px 24px -8px rgba(15, 42, 71, 0.15);
-  --shadow-glow-gold: 0 0 0 1px rgba(217, 164, 65, 0.25), 0 8px 30px rgba(217, 164, 65, 0.15);
-  --shadow-glow-teal: 0 0 0 1px rgba(15, 163, 163, 0.25), 0 8px 30px rgba(15, 163, 163, 0.15);
+  --shadow-glow-gold: 0 8px 24px -6px rgba(217, 164, 65, 0.35);
+  --shadow-glow-teal: 0 8px 24px -6px rgba(15, 163, 163, 0.35);
 }
 
 @theme inline {
@@ -99,9 +99,25 @@
     color: var(--color-dark);
     font-family: var(--font-inter);
   }
+  html[dir="rtl"] body {
+    font-family: var(--font-cairo);
+  }
+  a,
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
   ::selection {
     background: var(--color-accent);
     color: var(--color-primary-dark);
+  }
+
+  /* Arabic script has no letter case and connects its glyphs — uppercase
+     transforms and wide tracking (both common on eyebrow/label text here)
+     break letterforms instead of styling them, so neutralize both under
+     RTL rather than hunting down every `uppercase tracking-*` usage. */
+  html[dir="rtl"] .uppercase {
+    text-transform: none;
+    letter-spacing: normal;
   }
 }
 
@@ -132,14 +148,18 @@
   }
 
   .mesh-gradient-dark {
-    background-image: radial-gradient(
-        50% 45% at 15% 12%,
-        rgba(15, 163, 163, 0.28) 0%,
-        transparent 100%
-      ),
-      radial-gradient(45% 40% at 85% 8%, rgba(217, 164, 65, 0.18) 0%, transparent 100%),
-      radial-gradient(60% 55% at 90% 90%, rgba(15, 42, 71, 0.6) 0%, transparent 100%),
-      linear-gradient(180deg, #0f2a47 0%, #0b2136 55%, #0a1c2e 100%);
+    background-color: #0a1c2e;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+      radial-gradient(60% 50% at 100% 0%, rgba(15, 163, 163, 0.12) 0%, transparent 100%),
+      linear-gradient(165deg, #0f2a47 0%, #0b2136 60%, #0a1c2e 100%);
+    background-size:
+      56px 56px,
+      56px 56px,
+      100% 100%,
+      100% 100%;
+    background-position: center, center, top right, center;
   }
 
   .mesh-gradient-light {

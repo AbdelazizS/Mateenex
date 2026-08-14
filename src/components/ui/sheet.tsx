@@ -14,8 +14,15 @@ function SheetContent({
   className,
   children,
   open,
+  rtl = false,
   ...props
-}: React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & { open: boolean }) {
+}: React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & { open: boolean; rtl?: boolean }) {
+  // Anchored with the logical `end-0` so it sits on the same side as the
+  // menu trigger in both directions (trigger is last-in-row, which flex
+  // already mirrors to the visual left under dir="rtl"). The slide-in
+  // offset is driven explicitly by `rtl` since motion's `x` is a physical
+  // transform, not a logical one — it won't flip on its own.
+  const offscreenX = rtl ? "-100%" : "100%";
   return (
     <DialogPrimitive.Portal forceMount>
       <AnimatePresence>
@@ -33,16 +40,16 @@ function SheetContent({
             <DialogPrimitive.Content asChild forceMount {...props}>
               <motion.div
                 className={cn(
-                  "fixed inset-y-0 right-0 z-[80] flex h-full w-full max-w-sm flex-col bg-primary-dark shadow-2xl outline-none",
+                  "fixed inset-y-0 end-0 z-[80] flex h-full w-full max-w-sm flex-col bg-primary-dark shadow-2xl outline-none",
                   className
                 )}
-                initial={{ x: "100%" }}
+                initial={{ x: offscreenX }}
                 animate={{ x: 0 }}
-                exit={{ x: "100%" }}
+                exit={{ x: offscreenX }}
                 transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
               >
                 {children}
-                <DialogPrimitive.Close className="absolute right-6 top-6 rounded-full p-2 text-white/70 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+                <DialogPrimitive.Close className="absolute end-6 top-6 rounded-full p-2 text-white/70 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
                   <X className="h-5 w-5" />
                   <span className="sr-only">Close</span>
                 </DialogPrimitive.Close>
